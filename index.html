@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manajemen Data Buku</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background-color: #f6f0e8;
+      color: #3b2f2f;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      text-align: center;
+      padding: 25px 10px;
+      background-color: #fff8f0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      border-bottom: 2px solid #d4b89c;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #4b3832;
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    main {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      padding: 25px;
+      max-width: 700px;
+      margin: 40px auto 80px;
+      background: #fff8f0;
+      border-radius: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    main.active {
+      display: block;
+      opacity: 1;
+    }
+
+    button {
+      background-color: #a47148;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background-color: #8b5e3c;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #cbb29b;
+      background-color: #fefaf6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #d2b48c;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #d1b89f;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background-color: #4b3832;
+      color: #fff8f0;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      font-size: 0.9rem;
+      letter-spacing: 0.3px;
+    }
+
+    .actions button {
+      margin: 0 3px;
+    }
+
+    .top-btns {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .search-bar {
+      margin-bottom: 10px;
+      text-align: right;
+    }
+
+    .search-bar input {
+      width: 200px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Manajemen Data Buku</h1>
+  </header>
+
+  <!-- Halaman 1: Awal -->
+  <main id="home" class="active">
+    <h2>Selamat Datang!</h2>
+    <p>Kelola data buku Anda dengan mudah dan efisien.</p>
+    <div style="text-align:center; margin-top:20px;">
+      <button id="mulaiBtn">Mulai Sekarang</button>
+    </div>
+  </main>
+
+  <!-- Halaman 2: Tambah Buku -->
+  <main id="addBook">
+    <h2>Tambah Buku Baru</h2>
+    <form id="formTambah">
+      <label>Judul Buku:</label>
+      <input type="text" id="judul" required>
+      <label>Penulis:</label>
+      <input type="text" id="penulis" required>
+      <label>Tahun Terbit:</label>
+      <input type="number" id="tahun" required>
+      <div style="text-align:center; margin-top:15px;">
+        <button type="submit">Tambah</button>
+        <button type="button" id="keDaftar">Lihat Daftar Buku</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Halaman 3: Edit Buku -->
+  <main id="editBook">
+    <h2>Edit Data Buku</h2>
+    <form id="formEdit">
+      <input type="hidden" id="editIndex">
+      <label>Judul Buku:</label>
+      <input type="text" id="editJudul" required>
+      <label>Penulis:</label>
+      <input type="text" id="editPenulis" required>
+      <label>Tahun Terbit:</label>
+      <input type="number" id="editTahun" required>
+      <div style="text-align:center; margin-top:15px;">
+        <button type="submit">Simpan Perubahan</button>
+        <button type="button" id="batalEdit">Batal</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Halaman 4: Daftar Buku -->
+  <main id="listBook">
+    <h2>Daftar Buku</h2>
+    <div class="top-btns">
+      <button id="tambahBukuBaru">Tambah Buku</button>
+      <button id="resetData">Reset Semua Data</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Cari judul...">
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Judul</th>
+          <th>Penulis</th>
+          <th>Tahun</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tabelBuku">
+      </tbody>
+    </table>
+  </main>
+
+  <footer>
+    Dibuat dengan ❤️ menggunakan HTML, CSS, dan jQuery — oleh Muhammad Rifqi Alawi
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+    $(document).ready(function() {
+      let dataBuku = [];
+
+      function tampilHalaman(id) {
+        $("main").removeClass("active");
+        setTimeout(() => {
+          $("#" + id).addClass("active");
+        }, 100);
+      }
+
+      function renderTabel() {
+        const keyword = $("#searchInput").val().toLowerCase();
+        $("#tabelBuku").empty();
+        dataBuku
+          .filter(b => b.judul.toLowerCase().includes(keyword))
+          .forEach((buku, index) => {
+            $("#tabelBuku").append(`
+              <tr>
+                <td>${index + 1}</td>
+                <td>${buku.judul}</td>
+                <td>${buku.penulis}</td>
+                <td>${buku.tahun}</td>
+                <td class="actions">
+                  <button class="editBtn" data-index="${index}">Edit</button>
+                  <button class="hapusBtn" data-index="${index}">Hapus</button>
+                </td>
+              </tr>
+            `);
+          });
+      }
+
+      // Navigasi
+      $("#mulaiBtn").click(() => tampilHalaman("addBook"));
+      $("#keDaftar").click(() => tampilHalaman("listBook"));
+      $("#tambahBukuBaru").click(() => tampilHalaman("addBook"));
+      $("#batalEdit").click(() => tampilHalaman("listBook"));
+
+      // Tambah Buku
+      $("#formTambah").submit(function(e) {
+        e.preventDefault();
+        const buku = {
+          judul: $("#judul").val(),
+          penulis: $("#penulis").val(),
+          tahun: $("#tahun").val()
+        };
+        dataBuku.push(buku);
+        this.reset();
+        renderTabel();
+        tampilHalaman("listBook");
+      });
+
+      // Edit Buku
+      $(document).on("click", ".editBtn", function() {
+        const index = $(this).data("index");
+        const buku = dataBuku[index];
+        $("#editIndex").val(index);
+        $("#editJudul").val(buku.judul);
+        $("#editPenulis").val(buku.penulis);
+        $("#editTahun").val(buku.tahun);
+        tampilHalaman("editBook");
+      });
+
+      $("#formEdit").submit(function(e) {
+        e.preventDefault();
+        const index = $("#editIndex").val();
+        dataBuku[index] = {
+          judul: $("#editJudul").val(),
+          penulis: $("#editPenulis").val(),
+          tahun: $("#editTahun").val()
+        };
+        renderTabel();
+        tampilHalaman("listBook");
+      });
+
+      // Hapus Buku
+      $(document).on("click", ".hapusBtn", function() {
+        const index = $(this).data("index");
+        if (confirm("Yakin ingin menghapus buku ini?")) {
+          dataBuku.splice(index, 1);
+          renderTabel();
+        }
+      });
+
+      // Pencarian
+      $("#searchInput").on("input", renderTabel);
+
+      // Reset Semua Data
+      $("#resetData").click(() => {
+        if (confirm("Hapus semua data buku?")) {
+          dataBuku = [];
+          renderTabel();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
